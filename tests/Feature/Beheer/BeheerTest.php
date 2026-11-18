@@ -10,7 +10,9 @@ use App\Livewire\Beheer\VasteItems;
 use App\Models\FixedItem;
 use App\Models\HourTemplate;
 use App\Models\RundownHour;
+use App\Models\Setting;
 use App\Models\User;
+use App\Livewire\Beheer\Uitzending;
 use App\Rundown\RundownGenerator;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -149,5 +151,61 @@ class BeheerTest extends TestCase
     {
         $this->artisan('rundown:genereer')->expectsOutputToContain('geen standaardsjabloon')->assertSuccessful();
         $this->assertSame(0, RundownHour::count());
+    }
+
+    public function test_generate_period_fills_all_hours_and_keeps_existing(): void
+    {
+        $template = HourTemplate::create(['name' => 'Standaard', 'is_default' => true]);
+        $template->slots()->create(['position' => 0, 'type' => ItemType::Flex, 'title' => 'Vrij', 'duration_seconds' => 3600]);
+        $generator = new RundownGenerator;
+
+        // 14:30 t/m 17:00 = uren 14, 15 en 16.
+        $start = CarbonImmutable::parse('2026-11-20 14:30:00');
+        $end = CarbonImmutable::parse('2026-11-20 17:00:00');
+
+        $existing = $generator->generateHour(CarbonImmutable::parse('2026-11-20 15:00:00'));
+        $existing->items()->first()->update(['title' => 'Aangepast']);
+
+        $this->assertSame(2, $generator->generatePeriod($start, $end));
+        $this->assertSame(0, $generator->generatePeriod($start, $end));
+        $this->assertSame(3, RundownHour::count());
+        $this->assertSame('Aangepast', $existing->items()->first()->title);
+    }
+
+    public function test_command_uses_broadcast_period(): void
+    {
+        $template = HourTemplate::create(['name' => 'Standaard', 'is_default' => true]);
+        $template->slots()->create(['position' => 0, 'type' => ItemType::Flex, 'title' => 'Vrij', 'duration_seconds' => 3600]);
+
+        $this->artisan('rundown:genereer')->expectsOutputToContain('nog niet ingesteld')->assertSuccessful();
+
+        Setting::put('broadcast_start', '2026-11-20 08:00:00');
+        Setting::put('broadcast_end', '2026-11-20 12:00:00');
+        $this->artisan('rundown:genereer')->expectsOutputToContain('4 uur/uren aangemaakt')->assertSuccessful();
+        $this->assertSame(4, RundownHour::count());
+    }
+
+    public function test_uitzending_page_generates_all_hours(): void
+    {
+        $template = HourTemplate::create(['name' => 'Standaard', 'is_default' => true]);
+        $template->slots()->create(['position' => 0, 'type' => ItemType::Flex, 'title' => 'Vrij', 'duration_seconds' => 3600]);
+
+        Livewire::actingAs($this->boss())->test(Uitzending::class)
+            ->set('start', '2026-11-20T08:00')
+            ->set('end', '2026-11-20T11:00')
+            ->call('generate')
+            ->assertSee('3 uur/uren klaargezet');
+
+        $this->assertSame(3, RundownHour::count());
+        $this->assertNotNull(Setting::broadcastPeriod());
+    }
+
+    public function test_uitzending_requires_end_after_start(): void
+    {
+        Livewire::actingAs($this->boss())->test(Uitzending::class)
+            ->set('start', '2026-11-20T10:00')
+            ->set('end', '2026-11-20T09:00')
+            ->call('save')
+            ->assertHasErrors('end');
     }
 }

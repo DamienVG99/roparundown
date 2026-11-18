@@ -60,7 +60,7 @@ services:
     depends_on:
       app:
         condition: service_healthy
-    # Voert o.a. rundown:genereer elk uur uit.
+    # Voert o.a. rundown:genereer (hele uitzendperiode) elk uur uit als vangnet.
     command: ["php", "/var/www/html/artisan", "schedule:work"]
     healthcheck:
       disable: true
