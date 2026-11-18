@@ -13,6 +13,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Achter de reverse proxy (HTTPS) de doorgegeven protocol- en hostkoppen vertrouwen.
+        $middleware->trustProxies(at: '*');
         $middleware->alias(['role' => EnsureRole::class]);
         $middleware->redirectGuestsTo('/login');
     })

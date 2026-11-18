@@ -46,7 +46,9 @@ Verslaggevers loggen in met een persoonlijke link; de seeder print die links.
 ```bash
 cp .env.docker.example .env      # vul APP_KEY, wachtwoorden en Reverb-host in
 docker compose up -d --build
-docker compose exec app php artisan db:seed --force   # alleen de eerste keer, voor demo-gegevens
+docker compose exec app php artisan rundown:maak-beheerder "Naam" naam@example.nl   # eerste inlog (productie)
+# alleen voor een demo, niet in productie (accounts met wachtwoord "password"):
+# docker compose exec app php artisan db:seed --force
 ```
 
 De stack:
@@ -55,6 +57,7 @@ De stack:
 | --- | --- |
 | `app` | nginx + PHP-FPM, poort 8080. Draait migraties bij het starten. |
 | `queue` | `php artisan queue:work`, o.a. voor het verwerken van uploads |
+| `scheduler` | `php artisan schedule:work`, zet elk uur de komende uren van de rundown klaar |
 | `reverb` | WebSocket-server voor live updates, poort 8081 |
 | `mysql` | MySQL 8.4 |
 
