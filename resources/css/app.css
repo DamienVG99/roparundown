@@ -1,0 +1,37 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../vendor/livewire/livewire/src/**/*.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+@source '../../app/**/*.php';
+
+/*
+| Roparun-huisstijl, afgeleid van roparun.nl.
+| Gebruik deze namen overal (bg-roparun, text-navy, border-live ...), nooit losse hexcodes.
+*/
+@theme {
+    --font-sans: 'Barlow', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Barlow Condensed', 'Barlow', ui-sans-serif, sans-serif;
+
+    --color-roparun: #008ECF;       /* navigatie, knoppen, inbellers */
+    --color-roparun-dark: #0A6AA3;
+    --color-navy: #0B2A5C;          /* koppen, vaste items, nieuws */
+    --color-night: #071D40;         /* achtergrond schermen (donker) */
+    --color-night-card: #0B2A5C;
+    --color-live: #E8392C;          /* alleen "nu live" en de belangrijkste knop */
+    --color-pennant: #F28C28;       /* ingestuurde items */
+    --color-flex: #9AA6B8;          /* vrije blokken */
+    --color-muted: #5B6B82;
+    --color-surface: #F4F5F7;
+    --color-line: #E2E6EC;
+}
+
+/* Koppen zoals op roparun.nl: vet, cursief, hoofdletters. */
+@utility heading-roparun {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 800;
+    text-transform: uppercase;
+}
