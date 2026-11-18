@@ -63,4 +63,4 @@ De Reverb-instellingen voor de browser (`REVERB_PUBLIC_*`) worden bij het bouwen
 
 ## Projectstructuur per onderdeel
 
-Zie `CLAUDE.md` voor wie welk deel van de code bezit en de afspraken.
+Zie `CLAUDE.md` voor wie welk deel van de code bezit en de afspraken, en `docs/werkpakketten.md` voor de opdracht per werkpakket.
