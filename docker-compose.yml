@@ -55,6 +55,16 @@ services:
     healthcheck:
       disable: true
 
+  scheduler:
+    <<: *app
+    depends_on:
+      app:
+        condition: service_healthy
+    # Voert o.a. rundown:genereer elk uur uit.
+    command: ["php", "/var/www/html/artisan", "schedule:work"]
+    healthcheck:
+      disable: true
+
   reverb:
     <<: *app
     depends_on:
