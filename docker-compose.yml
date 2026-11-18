@@ -1,0 +1,86 @@
+# Draaien via Dockhand (of gewoon: docker compose up -d --build).
+# Zet de echte waarden in een .env naast dit bestand; zie .env.docker.example.
+
+x-app: &app
+  build:
+    context: .
+    args:
+      VITE_REVERB_APP_KEY: ${REVERB_APP_KEY}
+      VITE_REVERB_HOST: ${REVERB_PUBLIC_HOST}
+      VITE_REVERB_PORT: ${REVERB_PUBLIC_PORT}
+      VITE_REVERB_SCHEME: ${REVERB_PUBLIC_SCHEME}
+  image: roparun-rundown:latest
+  restart: unless-stopped
+  env_file: .env
+  environment:
+    DB_CONNECTION: mysql
+    DB_HOST: mysql
+    DB_PORT: 3306
+    QUEUE_CONNECTION: database
+    BROADCAST_CONNECTION: reverb
+    # Binnen Docker praat de app met Reverb via de servicenaam.
+    REVERB_HOST: reverb
+    REVERB_PORT: 8080
+    REVERB_SCHEME: http
+  volumes:
+    # Ingestuurde audio, foto en video. Laravel-storage, geen S3.
+    - storage:/var/www/html/storage/app
+  depends_on:
+    mysql:
+      condition: service_healthy
+
+services:
+  app:
+    <<: *app
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    environment:
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_PORT: 3306
+      QUEUE_CONNECTION: database
+      BROADCAST_CONNECTION: reverb
+      REVERB_HOST: reverb
+      REVERB_PORT: 8080
+      REVERB_SCHEME: http
+      AUTORUN_ENABLED: "true"            # draait migraties bij het starten
+      AUTORUN_LARAVEL_STORAGE_LINK: "true"
+
+  queue:
+    <<: *app
+    depends_on:
+      app:
+        condition: service_healthy   # wacht tot de migraties gedraaid hebben
+    command: ["php", "/var/www/html/artisan", "queue:work", "--tries=3", "--timeout=300"]
+    healthcheck:
+      disable: true
+
+  reverb:
+    <<: *app
+    depends_on:
+      app:
+        condition: service_healthy
+    command: ["php", "/var/www/html/artisan", "reverb:start", "--host=0.0.0.0", "--port=8080"]
+    ports:
+      - "${REVERB_EXPOSED_PORT:-8081}:8080"
+    healthcheck:
+      disable: true
+
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE}
+      MYSQL_USER: ${DB_USERNAME}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes:
+      - mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      retries: 20
+
+volumes:
+  storage:
+  mysql:
