@@ -1,5 +1,33 @@
 # Draaien via Dockhand (of gewoon: docker compose up -d --build).
-# Zet de echte waarden in een .env naast dit bestand; zie .env.docker.example.
+# Zet de waarden als variabelen in de stack (Dockhand) of in een .env naast dit bestand; zie .env.docker.example.
+
+# Alle instellingen komen uit de variabelen van de stack (Dockhand) of een .env naast dit bestand.
+# Bewust geen env_file: Dockhand geeft variabelen door, niet als .env-bestand.
+x-env: &env
+  APP_NAME: ${APP_NAME:-Roparun Radio}
+  APP_ENV: ${APP_ENV:-production}
+  APP_DEBUG: ${APP_DEBUG:-false}
+  APP_KEY: ${APP_KEY}
+  APP_URL: ${APP_URL}
+  APP_LOCALE: ${APP_LOCALE:-nl}
+  APP_TIMEZONE: ${APP_TIMEZONE:-Europe/Amsterdam}
+  SESSION_DRIVER: ${SESSION_DRIVER:-database}
+  CACHE_STORE: ${CACHE_STORE:-database}
+  DB_DATABASE: ${DB_DATABASE}
+  DB_USERNAME: ${DB_USERNAME}
+  DB_PASSWORD: ${DB_PASSWORD}
+  REVERB_APP_ID: ${REVERB_APP_ID}
+  REVERB_APP_KEY: ${REVERB_APP_KEY}
+  REVERB_APP_SECRET: ${REVERB_APP_SECRET}
+  DB_CONNECTION: mysql
+  DB_HOST: mysql
+  DB_PORT: 3306
+  QUEUE_CONNECTION: database
+  BROADCAST_CONNECTION: reverb
+  # Binnen Docker praat de app met Reverb via de servicenaam.
+  REVERB_HOST: reverb
+  REVERB_PORT: 8080
+  REVERB_SCHEME: http
 
 x-app: &app
   build:
@@ -11,20 +39,7 @@ x-app: &app
       VITE_REVERB_SCHEME: ${REVERB_PUBLIC_SCHEME}
   image: roparun-rundown:latest
   restart: unless-stopped
-  # Dockhand maakt .env pas aan als je variabelen invult; zonder bestand starten we niet falen.
-  env_file:
-    - path: .env
-      required: false
-  environment:
-    DB_CONNECTION: mysql
-    DB_HOST: mysql
-    DB_PORT: 3306
-    QUEUE_CONNECTION: database
-    BROADCAST_CONNECTION: reverb
-    # Binnen Docker praat de app met Reverb via de servicenaam.
-    REVERB_HOST: reverb
-    REVERB_PORT: 8080
-    REVERB_SCHEME: http
+  environment: *env
   volumes:
     # Ingestuurde audio, foto en video. Laravel-storage, geen S3.
     - storage:/var/www/html/storage/app
@@ -38,14 +53,7 @@ services:
     ports:
       - "${APP_PORT:-8080}:8080"
     environment:
-      DB_CONNECTION: mysql
-      DB_HOST: mysql
-      DB_PORT: 3306
-      QUEUE_CONNECTION: database
-      BROADCAST_CONNECTION: reverb
-      REVERB_HOST: reverb
-      REVERB_PORT: 8080
-      REVERB_SCHEME: http
+      <<: *env
       AUTORUN_ENABLED: "true"            # draait migraties bij het starten
       AUTORUN_LARAVEL_STORAGE_LINK: "true"
 
