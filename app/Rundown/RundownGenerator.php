@@ -74,4 +74,27 @@ final class RundownGenerator
 
         return $created;
     }
+
+    /**
+     * Zet alle uren van de uitzendperiode in één keer klaar: van het uur waarin $start valt
+     * tot het moment $end (een uur dat om $end begint hoort er niet meer bij).
+     * Bestaande uren blijven ongemoeid, dus dit kan veilig opnieuw draaien.
+     *
+     * @return int aantal nieuw aangemaakte uren
+     */
+    public function generatePeriod(DateTimeInterface $start, DateTimeInterface $end): int
+    {
+        $hour = CarbonImmutable::instance($start)->startOfHour();
+        $end = CarbonImmutable::instance($end);
+        $created = 0;
+
+        while ($hour < $end) {
+            if ($this->generateHour($hour) !== null) {
+                $created++;
+            }
+            $hour = $hour->addHour();
+        }
+
+        return $created;
+    }
 }

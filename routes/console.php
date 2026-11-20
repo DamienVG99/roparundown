@@ -8,5 +8,5 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-// Elk uur de komende uren van de rundown klaarzetten (bestaande uren blijven ongemoeid).
+// Vangnet: elk uur controleren of alle uren van de uitzendperiode klaarstaan (bestaande uren blijven ongemoeid).
 Schedule::command('rundown:genereer')->hourly()->withoutOverlapping();
