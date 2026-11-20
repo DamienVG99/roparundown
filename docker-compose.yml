@@ -50,8 +50,14 @@ x-app: &app
 services:
   app:
     <<: *app
-    ports:
-      - "${APP_PORT:-8080}:8080"
+    networks: [default, proxy]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${TRAEFIK_NETWORK:-proxy}
+      - traefik.http.routers.rundown.rule=Host(`${APP_HOST}`)
+      - traefik.http.routers.rundown.entrypoints=${TRAEFIK_ENTRYPOINT:-websecure}
+      - traefik.http.routers.rundown.tls.certresolver=${TRAEFIK_CERTRESOLVER:-letsencrypt}
+      - traefik.http.services.rundown.loadbalancer.server.port=8080
     environment:
       <<: *env
       AUTORUN_ENABLED: "true"            # draait migraties bij het starten
@@ -82,8 +88,14 @@ services:
       app:
         condition: service_healthy
     command: ["php", "/var/www/html/artisan", "reverb:start", "--host=0.0.0.0", "--port=8080"]
-    ports:
-      - "${REVERB_EXPOSED_PORT:-8081}:8080"
+    networks: [default, proxy]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${TRAEFIK_NETWORK:-proxy}
+      - traefik.http.routers.rundown-ws.rule=Host(`${REVERB_PUBLIC_HOST}`)
+      - traefik.http.routers.rundown-ws.entrypoints=${TRAEFIK_ENTRYPOINT:-websecure}
+      - traefik.http.routers.rundown-ws.tls.certresolver=${TRAEFIK_CERTRESOLVER:-letsencrypt}
+      - traefik.http.services.rundown-ws.loadbalancer.server.port=8080
     healthcheck:
       disable: true
 
@@ -101,6 +113,12 @@ services:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
       interval: 5s
       retries: 20
+
+networks:
+  # Het netwerk waar Traefik op zit (extern, al aangemaakt).
+  proxy:
+    external: true
+    name: ${TRAEFIK_NETWORK:-proxy}
 
 volumes:
   storage:
