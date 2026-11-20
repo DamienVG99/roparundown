@@ -55,10 +55,10 @@ De stack:
 
 | Service | Wat |
 | --- | --- |
-| `app` | nginx + PHP-FPM, poort 8080. Draait migraties bij het starten. |
+| `app` | nginx + PHP-FPM, via Traefik op `APP_HOST`. Draait migraties bij het starten. |
 | `queue` | `php artisan queue:work`, o.a. voor het verwerken van uploads |
 | `scheduler` | `php artisan schedule:work`, zet elk uur de komende uren van de rundown klaar |
-| `reverb` | WebSocket-server voor live updates, poort 8081 |
+| `reverb` | WebSocket-server voor live updates, via Traefik op een eigen (sub)domein |
 | `mysql` | MySQL 8.4 |
 
 Ingestuurde bestanden staan in het volume `storage` (Laravel-storage, geen S3).
