@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Route;
 |   routes/regie.php     rundown en inbellers                    (regie)
 |   routes/schermen.php  redactie-tv, DJ, nieuwslezers           (studio)
 |   routes/insturen.php  insturen en inbox                        (verslaggevers, regie)
+|   routes/teamatlas.php  teamatlas                                (regie, redactie, verslaggevers)
 */
 
 Route::middleware('guest')->group(function () {
@@ -25,4 +26,5 @@ Route::middleware('auth')->group(function () {
     require __DIR__.'/regie.php';
     require __DIR__.'/schermen.php';
     require __DIR__.'/insturen.php';
+    require __DIR__.'/teamatlas.php';
 });

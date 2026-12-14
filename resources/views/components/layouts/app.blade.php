@@ -26,6 +26,7 @@
                 ['schermen.redactie', 'Redactiescherm', ['redactie', 'regie', 'dj', 'nieuwslezer']],
                 ['schermen.dj', 'DJ', ['dj', 'regie']],
                 ['schermen.nieuws', 'Nieuws', ['nieuwslezer', 'regie']],
+                ['teams.index', 'Teams', ['regie', 'redactie', 'verslaggever']],
                 ['beheer.uitzending', 'Uitzending', []],
                 ['beheer.uursjablonen', 'Uursjablonen', []],
                 ['beheer.vaste-items', 'Vaste items', []],
