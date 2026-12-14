@@ -32,7 +32,7 @@ Verslaggevers loggen in met een persoonlijke link; de seeder print die links.
 
 ## Teamatlas
 
-Op `/teams` staat per Roparun-team de info voor tijdens de uitzending: captain met contactgegevens, events per jaar (met het grootste event uitgelicht), opbrengsten, verhalen, historie, doorkomsten en cheque-uitreiking. Route is het basisfilter; verslaggevers zien alleen hun eigen route, zonder contactgegevens. Bekijken: regie, redactie, verslaggevers. Bewerken: redactie en eindredactie. De DJ en nieuwslezers hebben geen toegang. Voor captainfoto's is `php artisan storage:link` nodig. Demo-data: `php artisan db:seed --class=TeamatlasSeeder`.
+Op `/teams` staat per Roparun-team de info voor tijdens de uitzending: captain met contactgegevens, events per jaar (met het grootste event uitgelicht), opbrengsten, verhalen, historie, doorkomsten en cheque-uitreiking. Route is het basisfilter; verslaggevers zien alleen hun eigen route, zonder contactgegevens. Bekijken: regie, redactie, verslaggevers. Bewerken: redactie en eindredactie. De DJ en nieuwslezers hebben geen toegang. Op `/teams/events` staat de eventlijst over alle teams (filters, CSV en printen). Voor captainfoto's is `php artisan storage:link` nodig. Demo-data: `php artisan db:seed --class=TeamatlasSeeder`.
 
 ## Rollen
 

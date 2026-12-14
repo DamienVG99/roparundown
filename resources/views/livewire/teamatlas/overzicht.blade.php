@@ -3,6 +3,7 @@
         <h1 class="heading-roparun text-3xl">Teams</h1>
         @if ($canEdit)
             <div class="flex gap-3 text-sm font-semibold">
+                <a href="{{ route('teams.events') }}" class="text-roparun hover:text-navy">Eventlijst</a>
                 <a href="{{ route('teams.routes') }}" class="text-roparun hover:text-navy">Routes en verslaggevers</a>
                 <a href="{{ route('teams.nieuw') }}" class="rounded bg-live px-4 py-2 text-white hover:opacity-90">Nieuw team</a>
             </div>

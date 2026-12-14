@@ -3,6 +3,7 @@
 namespace Tests\Feature\Teamatlas;
 
 use App\Enums\Role;
+use App\Livewire\Teamatlas\Events;
 use App\Livewire\Teamatlas\Inhoud;
 use App\Livewire\Teamatlas\Money;
 use App\Livewire\Teamatlas\Overzicht;
@@ -159,5 +160,32 @@ class TeamatlasTest extends TestCase
         $route = TeamRoute::firstOrFail();
         $component->call('setReporterRoute', $reporter->id, (string) $route->id);
         $this->assertSame($route->id, $reporter->fresh()->team_route_id);
+    }
+
+    public function test_event_list_filters_and_exports_csv(): void
+    {
+        $a = TeamRoute::create(['name' => 'Route A']);
+        $b = TeamRoute::create(['name' => 'Route B']);
+        $teamA = $this->team($a, 'Alpha');
+        $teamB = $this->team($b, 'Bravo');
+        $teamA->events()->create(['title' => 'Bingo', 'starts_at' => '2027-03-01 20:00', 'amount_cents' => 150000]);
+        $teamA->events()->create(['title' => 'Veiling', 'starts_at' => '2027-02-01 20:00']);
+        $teamB->events()->create(['title' => 'Quiz', 'starts_at' => '2027-04-01 20:00']);
+        $user = User::factory()->role(Role::Redactie)->create();
+
+        Livewire::actingAs($user)->test(Events::class)
+            ->set('year', '2027')->set('routeId', '')
+            ->assertSeeInOrder(['Veiling', 'Bingo', 'Quiz'])
+            ->set('routeId', (string) $a->id)
+            ->assertDontSee('Quiz');
+
+        $csv = $this->actingAs($user)->get(route('teams.events.export', ['year' => 2027, 'route' => $a->id]))
+            ->assertOk()->streamedContent();
+        $this->assertStringContainsString('Veiling;Alpha;"Route A"', $csv);
+        $this->assertStringContainsString('1500,00', $csv);
+        $this->assertStringNotContainsString('Quiz', $csv);
+
+        $this->actingAs(User::factory()->role(Role::Verslaggever)->create())->get(route('teams.events'))->assertForbidden();
+        $this->actingAs(User::factory()->role(Role::Regie)->create())->get(route('teams.events'))->assertOk();
     }
 }
