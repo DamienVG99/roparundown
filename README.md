@@ -45,7 +45,7 @@ Verslaggevers loggen in met een persoonlijke link; de seeder print die links.
 
 ```bash
 cp .env.docker.example .env      # vul APP_KEY, wachtwoorden en Reverb-host in
-docker compose up -d --build
+docker compose pull && docker compose up -d   # image uit GHCR, zie docs/deploy-dockhand.md
 docker compose exec app php artisan rundown:maak-beheerder "Naam" naam@example.nl   # eerste inlog (productie)
 # alleen voor een demo, niet in productie (accounts met wachtwoord "password"):
 # docker compose exec app php artisan db:seed --force

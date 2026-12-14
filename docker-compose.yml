@@ -1,4 +1,4 @@
-# Draaien via Dockhand (of gewoon: docker compose up -d --build).
+# Draaien via Dockhand. De image wordt door GitHub Actions naar GHCR gepusht.
 # Zet de waarden als variabelen in de stack (Dockhand) of in een .env naast dit bestand; zie .env.docker.example.
 
 # Alle instellingen komen uit de variabelen van de stack (Dockhand) of een .env naast dit bestand.
@@ -30,14 +30,9 @@ x-env: &env
   REVERB_SCHEME: http
 
 x-app: &app
-  build:
-    context: .
-    args:
-      VITE_REVERB_APP_KEY: ${REVERB_APP_KEY}
-      VITE_REVERB_HOST: ${REVERB_PUBLIC_HOST}
-      VITE_REVERB_PORT: ${REVERB_PUBLIC_PORT}
-      VITE_REVERB_SCHEME: ${REVERB_PUBLIC_SCHEME}
-  image: roparun-rundown:latest
+  # Image komt uit GHCR (gebouwd door .github/workflows/docker.yml).
+  # Lokaal zelf bouwen: docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
+  image: ${APP_IMAGE:-ghcr.io/damienvg99/rundown-on-tour:latest}
   restart: unless-stopped
   environment: *env
   volumes:

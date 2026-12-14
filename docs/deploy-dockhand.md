@@ -1,0 +1,24 @@
+# Deployen via Dockhand en GHCR
+
+Bij elke push naar `main` bouwt GitHub Actions (`.github/workflows/docker.yml`) de image en zet die in het private GHCR-pakket `ghcr.io/damienvg99/rundown-on-tour` (tags `latest` en de commit-sha). De vier services (app, queue, scheduler, reverb) gebruiken die image. Zo kan Dockhand op updates controleren.
+
+## Eenmalig bij GitHub
+1. Repo, **Settings**, **Secrets and variables**, **Actions**, tabblad **Variables**. Maak aan:
+   - `REVERB_APP_KEY` (zelfde waarde als in Dockhand)
+   - `REVERB_PUBLIC_HOST` (bijv. `ws.rundown.jouwdomein.nl`)
+   - `REVERB_PUBLIC_PORT` (`443`) en `REVERB_PUBLIC_SCHEME` (`https`), mogen leeg blijven voor deze standaard
+   Deze worden bij het bouwen in de JavaScript gezet; wijzig je ze, draai dan de workflow opnieuw (Actions, **Docker image**, **Run workflow**).
+2. Merge naar `main` en wacht tot de workflow groen is. Het pakket staat dan onder je profiel, **Packages**. Het blijft privé.
+
+## Eenmalig: token voor Dockhand
+1. GitHub, **Settings**, **Developer settings**, **Personal access tokens**, **Tokens (classic)**, **Generate new token (classic)**.
+2. Naam `dockhand-ghcr`, alleen het vinkje **read:packages**. Kies een lange vervaldatum, zeker voorbij het evenement.
+3. Kopieer het token (begint met `ghp_`).
+
+## In Dockhand
+1. **Instellingen**, **Registries**, nieuwe registry: URL `ghcr.io`, gebruikersnaam `DamienVG99`, wachtwoord = het token.
+2. Stack `roparun-rundown`: **Pull & redeploy**. Dockhand haalt nu de image uit GHCR, en de update-check geeft geen 401 meer.
+
+Daarna: merge naar `main`, wacht op de workflow, en update in Dockhand. Wil je een vaste versie, zet dan in de stackvariabelen `APP_IMAGE=ghcr.io/damienvg99/rundown-on-tour:<sha>`.
+
+Lokaal bouwen kan nog steeds: `docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build`.
