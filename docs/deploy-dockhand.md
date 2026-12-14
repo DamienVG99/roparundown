@@ -19,6 +19,11 @@ Bij elke push naar `main` bouwt GitHub Actions (`.github/workflows/docker.yml`) 
 1. **Instellingen**, **Registries**, nieuwe registry: URL `ghcr.io`, gebruikersnaam `DamienVG99`, wachtwoord = het token.
 2. Stack `roparun-rundown`: **Pull & redeploy**. Dockhand haalt nu de image uit GHCR, en de update-check geeft geen 401 meer.
 
+## Als de deploy toch faalt
+- **`unauthorized` bij het ophalen van de image**: de registry in Dockhand mist of het token is onjuist. Of zet het pakket op **Public** (Packages, het pakket, Package settings, Change visibility), zoals bij JetLag; er staan geen geheimen in de image. Dan is geen registry-token nodig.
+- **`git clone` geeft 403 (`Write access to repository not granted`)**: deze repo is **privé** (JetLag is publiek). Het git-credential van de stack heeft dan een token nodig dat deze repo mag lezen. Het `read:packages`-token hierboven is daar niet voor bedoeld en een fine-grained token dat alleen JetLag kiest, werkt niet. Maak een apart token: fine-grained met bij *Repository access* deze repo en *Contents: Read-only*, of classic met het vinkje `repo`. Zet dat in Dockhand bij het git-credential van de stack.
+- De repo-test in Dockhand kan slagen terwijl de clone faalt, als het token wel iets mag zien maar niet de inhoud lezen.
+
 Daarna: merge naar `main`, wacht op de workflow, en update in Dockhand. Wil je een vaste versie, zet dan in de stackvariabelen `APP_IMAGE=ghcr.io/damienvg99/rundown-on-tour:<sha>`.
 
 Lokaal bouwen kan nog steeds: `docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build`.
