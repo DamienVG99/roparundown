@@ -188,4 +188,21 @@ class TeamatlasTest extends TestCase
         $this->actingAs(User::factory()->role(Role::Verslaggever)->create())->get(route('teams.events'))->assertForbidden();
         $this->actingAs(User::factory()->role(Role::Regie)->create())->get(route('teams.events'))->assertOk();
     }
+
+    public function test_lichte_atlas_voor_verslaggever_beperkt_tot_eigen_route(): void
+    {
+        $mine = TeamRoute::create(['name' => 'Route A']);
+        $other = TeamRoute::create(['name' => 'Route B']);
+        $own = $this->team($mine, 'Eigen Team');
+        $foreign = $this->team($other, 'Vreemd Team');
+        $reporter = User::factory()->role(Role::Verslaggever)->create(['team_route_id' => $mine->id]);
+
+        $this->actingAs($reporter)->get(route('teams.licht'))
+            ->assertOk()->assertSee('Eigen Team')->assertDontSee('Vreemd Team');
+        $this->actingAs($reporter)->get(route('teams.licht.show', $own))
+            ->assertOk()->assertDontSee('06 12345678')->assertDontSee('anouk@example.nl');
+        $this->actingAs($reporter)->get(route('teams.licht.show', $foreign))->assertForbidden();
+        $this->actingAs(User::factory()->role(Role::Dj)->create())->get(route('teams.licht'))->assertForbidden();
+        $this->actingAs($reporter)->get(route('insturen.create'))->assertSee(route('teams.licht'));
+    }
 }

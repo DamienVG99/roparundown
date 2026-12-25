@@ -5,6 +5,8 @@
     @vite('resources/js/upload.js')
     <style>[x-cloak]{display:none !important}</style>
 
+    <a href="{{ route('teams.licht') }}" class="rounded-md border-2 border-navy bg-white px-4 py-3 text-center text-lg font-bold text-navy">Teamatlas: zoek een team</a>
+
     <div x-data="uploader({
             storeUrl: '{{ route('insturen.items.store') }}',
             uploadUrl: '{{ route('insturen.uploads.chunk', 'KEY') }}',
