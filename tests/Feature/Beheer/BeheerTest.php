@@ -200,6 +200,18 @@ class BeheerTest extends TestCase
         $this->assertNotNull(Setting::broadcastPeriod());
     }
 
+    public function test_uitzending_add_hours_continues_after_last_hour(): void
+    {
+        $template = HourTemplate::create(['name' => 'Standaard', 'is_default' => true]);
+        $template->slots()->create(['position' => 0, 'type' => ItemType::Flex, 'title' => 'Vrij', 'duration_seconds' => 3600]);
+
+        Livewire::actingAs($this->boss())->test(Uitzending::class)
+            ->call('addHours', 2)
+            ->call('addHours', 3);
+
+        $this->assertSame(5, RundownHour::count());
+    }
+
     public function test_uitzending_requires_end_after_start(): void
     {
         Livewire::actingAs($this->boss())->test(Uitzending::class)
