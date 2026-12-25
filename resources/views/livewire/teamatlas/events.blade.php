@@ -6,6 +6,7 @@
             <h1 class="heading-roparun mt-2 text-3xl">Eventlijst</h1>
         </div>
         <div class="flex gap-3 text-sm font-semibold">
+            <a href="{{ route('teams.kalender') }}" class="text-roparun hover:text-navy">Kalender</a>
             <a href="{{ $exportUrl }}" class="text-roparun hover:text-navy">Download als CSV</a>
             <button onclick="window.print()" class="rounded bg-live px-4 py-2 text-white hover:opacity-90">Printen</button>
         </div>

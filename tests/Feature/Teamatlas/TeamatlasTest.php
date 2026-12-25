@@ -5,6 +5,7 @@ namespace Tests\Feature\Teamatlas;
 use App\Enums\Role;
 use App\Livewire\Teamatlas\Events;
 use App\Livewire\Teamatlas\Inhoud;
+use App\Livewire\Teamatlas\Kalender;
 use App\Livewire\Teamatlas\Money;
 use App\Livewire\Teamatlas\Overzicht;
 use App\Livewire\Teamatlas\Pagina;
@@ -187,5 +188,27 @@ class TeamatlasTest extends TestCase
 
         $this->actingAs(User::factory()->role(Role::Verslaggever)->create())->get(route('teams.events'))->assertForbidden();
         $this->actingAs(User::factory()->role(Role::Regie)->create())->get(route('teams.events'))->assertOk();
+    }
+
+    public function test_calendar_shows_events_of_all_teams_per_month(): void
+    {
+        $a = TeamRoute::create(['name' => 'Route A']);
+        $b = TeamRoute::create(['name' => 'Route B']);
+        $this->team($a, 'Alpha')->events()->create(['title' => 'Bingo', 'starts_at' => '2027-03-01 20:00']);
+        $this->team($b, 'Bravo')->events()->create(['title' => 'Quiz', 'starts_at' => '2027-03-31 19:30', 'is_highlight' => true]);
+        $this->team($b, 'Charlie')->events()->create(['title' => 'Veiling', 'starts_at' => '2027-04-10 20:00']);
+        $user = User::factory()->role(Role::Redactie)->create();
+
+        Livewire::actingAs($user)->test(Kalender::class)
+            ->set('month', '2027-03-01')
+            ->assertSee('Bingo')->assertSee('Quiz')->assertDontSee('Veiling')
+            ->set('routeId', (string) $a->id)
+            ->assertSee('Bingo')->assertDontSee('Quiz')
+            ->set('routeId', '')->call('shift', 1)
+            ->assertSee('Veiling')->assertDontSee('Bingo');
+
+        $this->actingAs(User::factory()->role(Role::Regie)->create())->get(route('teams.kalender'))->assertOk();
+        $this->actingAs(User::factory()->role(Role::Verslaggever)->create())->get(route('teams.kalender'))->assertForbidden();
+        $this->actingAs(User::factory()->role(Role::Dj)->create())->get(route('teams.kalender'))->assertForbidden();
     }
 }
