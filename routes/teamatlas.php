@@ -3,6 +3,7 @@
 use App\Http\Controllers\TeamEventExportController;
 use App\Livewire\Teamatlas\Events;
 use App\Livewire\Teamatlas\Inhoud;
+use App\Livewire\Teamatlas\Kalender;
 use App\Livewire\Teamatlas\Overzicht;
 use App\Livewire\Teamatlas\Pagina;
 use App\Livewire\Teamatlas\Routes;
@@ -21,6 +22,7 @@ Route::prefix('teams')->name('teams.')->group(function () {
 
     // Eventlijst over alle teams: regie en redactie (geen verslaggevers).
     Route::middleware('role:regie,redactie')->group(function () {
+        Route::get('/kalender', Kalender::class)->name('kalender');
         Route::get('/events', Events::class)->name('events');
         Route::get('/events/export', TeamEventExportController::class)->name('events.export');
     });
