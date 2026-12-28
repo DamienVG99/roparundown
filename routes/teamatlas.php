@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\TeamatlasLichtController;
 use App\Http\Controllers\TeamEventExportController;
 use App\Livewire\Teamatlas\Events;
 use App\Livewire\Teamatlas\Inhoud;
@@ -27,6 +28,10 @@ Route::prefix('teams')->name('teams.')->group(function () {
 
     // Bekijken: regie, redactie en verslaggevers (die alleen hun eigen route zien).
     Route::middleware('role:regie,redactie,verslaggever')->group(function () {
+        // Lichte weergave voor onderweg (telefoon, zwakke verbinding).
+        Route::get('/licht', [TeamatlasLichtController::class, 'index'])->name('licht');
+        Route::get('/licht/{team}', [TeamatlasLichtController::class, 'show'])->whereNumber('team')->name('licht.show');
+
         Route::get('/', Overzicht::class)->name('index');
         Route::get('/{team}', Pagina::class)->whereNumber('team')->name('show');
     });
