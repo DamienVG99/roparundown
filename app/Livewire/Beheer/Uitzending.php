@@ -4,6 +4,7 @@ namespace App\Livewire\Beheer;
 
 use App\Events\RundownUpdated;
 use App\Models\HourTemplate;
+use App\Models\RundownHour;
 use App\Models\Setting;
 use App\Rundown\RundownGenerator;
 use Carbon\CarbonImmutable;
@@ -60,6 +61,31 @@ class Uitzending extends Component
         $this->result = $created > 0
             ? "{$created} uur/uren klaargezet."
             : 'Alle uren stonden al klaar, er is niets aangepast.';
+    }
+
+    /** Snel uren erbij: $count uren, aansluitend op het laatste uur dat al klaarstaat (of vanaf het huidige uur). */
+    public function addHours(int $count, RundownGenerator $generator): void
+    {
+        $count = max(1, min($count, 48));
+
+        if (! HourTemplate::query()->where('is_default', true)->exists()) {
+            $this->result = 'Er is geen standaardsjabloon: stel er eerst een in bij Uursjablonen.';
+
+            return;
+        }
+
+        $current = CarbonImmutable::now()->startOfHour();
+        $last = RundownHour::query()->max('starts_at');
+        $from = $last ? CarbonImmutable::parse($last)->addHour() : $current;
+        if ($from < $current) {
+            $from = $current;
+        }
+
+        $generator->generatePeriod($from, $from->addHours($count));
+        RundownUpdated::dispatch('uren toegevoegd');
+        $this->result = $count === 1
+            ? 'Uur van '.$from->format('H:i').' toegevoegd.'
+            : "{$count} uren toegevoegd, van {$from->format('H:i')} tot {$from->addHours($count)->format('H:i')}.";
     }
 
     public function render()
